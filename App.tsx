@@ -62,13 +62,10 @@ import { SettingsScreen } from "./src/screens/Settings/SettingsScreen";
 import { AchievementsScreen } from "./src/screens/Achievements/AchievementsScreen";
 import { acknowledgeUnlockNotices, getNewUnlockNotices } from "./src/game/progression/unlockSummaryService";
 import { ThemeProvider, useTheme } from "./src/theme/theme";
-import { initializeAdMobPrivacy } from "./src/game/monetization/admobRewardedAdProvider";
 import { formatOfflineDuration } from "./src/game/heroes/offlineRecoveryService";
 import { resolveObjectiveFocus, type ObjectiveFocus } from "./src/game/navigation/objectiveNavigation";
 
-import { pendingDayMilestone } from "./src/game/monetization/dayMilestoneAdService";
 import type { SaveSlotId } from "./src/game/save/saveService";
-import { presentPendingDayMilestoneAd } from "./src/game/monetization/dayMilestoneAdPresenter";
 type ReturnDestination = { name: "questDetail"; questId: string } | { name: "campaign" } | { name: "questResult"; summary: QuestResultSummary };
 type Route = { name: "tutorialGuide" } | { name: "gemsSupport" } | { name: "main"; tab: MainTab; questTab?: QuestTab; focusRegionId?: string; focusQuestId?: string; returnTo?: ReturnDestination } | { name: "settings" } | { name: "achievements" } | { name: "contentUnlock" } | { name: "training"; heroId?: string; programId?: TrainingProgramId; returnTo?: ReturnDestination } | { name: "operations" } | { name: "raids" } | { name: "legacy" } | { name: "dungeon" } | { name: "dungeonCombat" } | { name: "regionMap"; regionId: string; focusSettlementId?: string; focusQuestId?: string; focusCampaignNodeId?: string; returnTo?: ReturnDestination } | { name: "guildmasterSkills"; returnTo?: ReturnDestination } | { name: "finances"; returnTo?: ReturnDestination } | { name: "recruitment" } | { name: "candidate"; candidateId: string } | { name: "alchemy" } | { name: "temple"; returnTo?: ReturnDestination } | { name: "monsterManual" } | { name: "heroCodex" } | { name: "skillCodex" } | { name: "loreJournal" } | { name: "management" } | { name: "crafting"; targetHeroId?: string; initialSlot?: EquipmentSlot; materialFilter?: MaterialId; returnTo?: ReturnDestination } | { name: "gathering"; targetMaterialId?: MaterialId } | { name: "hero"; hero: Hero; returnTo?: ReturnDestination } | { name: "heroEquipmentPicker"; heroId: string; slot: EquipmentSlot; returnTo?: ReturnDestination } | { name: "skills"; hero: Hero; returnTo?: ReturnDestination } | { name: "subclass"; hero: Hero; returnTo?: ReturnDestination } | { name: "questDetail"; questId: string } | { name: "questBriefing"; questId: string; campaignNodeId?: string; back: "quest" | "campaign" } | { name: "party"; questId: string; campaignNodeId?: string; back: "quest" | "campaign" } | { name: "exploration"; questId: string; party: Party; campaignNodeId?: string } | { name: "decision"; questId: string; party: Party; campaignNodeId?: string } | { name: "combat"; questId: string; party: Party; campaignNodeId?: string; combatSetup?: QuestCombatSetup; combatSeed?: number; resume?: boolean } | { name: "questResult"; summary: QuestResultSummary } | { name: "campaign" } | { name: "event"; event: WorldEventDefinition; back?: "world" | "campaign" | "quest" | "region"; questId?: string; regionId?: string; focusRegionId?: string; focusQuestId?: string; focusSettlementId?: string; focusCampaignNodeId?: string; returnTo?: ReturnDestination } | { name: "item"; itemId: string; returnTo?: ReturnDestination };
 
@@ -132,8 +129,6 @@ function Game() {
     showToast({ title: "Guild recovered while away", message: recoveryParts.join(" · "), tone: "success", durationMs: 6500 });
     clearOfflineRecoverySummary();
   }, [gameStarted, offlineRecoverySummary, showToast, clearOfflineRecoverySummary]);
-  const currentGuildRef = useRef(guild); currentGuildRef.current = guild;
-  const promptedDayRef = useRef<string | null>(null);
   const threatIntroPromptedRef = useRef(false);
   useEffect(() => {
     if (!gameStarted || !isHydrated || !guild.pendingQuestResult || route.name !== "main") return;
@@ -184,15 +179,6 @@ function Game() {
     });
   }, [gameStarted, isHydrated, isDialogOpen, guild, route.name, updateGuild, showDialog]);
 
-  useEffect(() => {
-    const milestone = pendingDayMilestone(guild);
-    if (!gameStarted || milestone === null || guild.pendingQuestResult || guild.activeQuestCombat) { promptedDayRef.current = null; return; }
-    const safeBreak = route.name === "main" || route.name === "finances" || route.name === "management";
-    const promptKey = `${guild.currentDay}:${milestone}`;
-    if (!isHydrated || !safeBreak || isDialogOpen || promptedDayRef.current === promptKey) return;
-    promptedDayRef.current = promptKey;
-    presentPendingDayMilestoneAd(guild, updateGuild, showDialog, () => currentGuildRef.current);
-  }, [guild, gameStarted, isHydrated, route.name, isDialogOpen, updateGuild, showDialog]);
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
       if (!isHydrated) return true;
@@ -394,7 +380,7 @@ function Game() {
   else screen = <InventoryScreen openItem={(item) => setRoute({ name: "item", itemId: item.inventoryKey })} openCrafting={() => setRoute({ name: "crafting" })} openGathering={() => setRoute({ name: "gathering" })} openCraftingForMaterial={(materialId)=>setRoute({name:"crafting",materialFilter:materialId})} openGatheringForMaterial={(materialId)=>setRoute({name:"gathering",targetMaterialId:materialId})} openPotions={() => setRoute({ name: "alchemy" })} />;
   return <ManagementShell onOpenActivity={(destination) => setRoute(destination === "training" ? {name: "training"} : destination === "gathering" ? {name: "gathering"} : destination === "recruitment" ? {name: "recruitment"} : destination === "crafting" ? {name:"crafting"} : {name: "dungeon"})} onOpenGems={() => setRoute({ name: "gemsSupport" })} guild={guild} active={tab} onSelect={main}>{screen}</ManagementShell>;
 }
-function ThemedFrame(){const theme=useTheme();useEffect(()=>{void initializeAdMobPrivacy().catch(()=>{ /* Ads retry when the player requests one. */ });},[]);return <SafeAreaView style={[styles.safe,{backgroundColor:theme.colors.background}]} edges={["top","right","bottom","left"]}><StatusBar barStyle={theme.statusBar} backgroundColor={theme.colors.background}/><GameToastProvider><GameDialogProvider><GuidedTutorialProvider blocked={false} onVisibilityChange={()=>{}}><Game/></GuidedTutorialProvider></GameDialogProvider></GameToastProvider></SafeAreaView>}
+function ThemedFrame(){const theme=useTheme();return <SafeAreaView style={[styles.safe,{backgroundColor:theme.colors.background}]} edges={["top","right","bottom","left"]}><StatusBar barStyle={theme.statusBar} backgroundColor={theme.colors.background}/><GameToastProvider><GameDialogProvider><GuidedTutorialProvider blocked={false} onVisibilityChange={()=>{}}><Game/></GuidedTutorialProvider></GameDialogProvider></GameToastProvider></SafeAreaView>}
 function SavedTheme(){const{guild}=useGuild();return <ThemeProvider themeId={guild.uiPreferences.themeId??"guild_dark"}><ThemedFrame/></ThemeProvider>}
 export default function App() { return <SafeAreaProvider><GuildProvider><SavedTheme/></GuildProvider></SafeAreaProvider>; }
 const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: colors.background }, loading: { flex: 1, alignItems: "center", justifyContent: "center" }, loadingTitle: { color: colors.gold, fontSize: 25, fontWeight: "900", letterSpacing: 3 }, loadingText: { color: colors.muted, marginTop: 10 } });

@@ -33,14 +33,7 @@
           }
         }
       ],
-      "expo-iap",
-      [
-        "react-native-google-mobile-ads",
-        {
-          "androidAppId": "ca-app-pub-2222059903000796~6020835595",
-          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
-        }
-      ]
+      "expo-iap"
     ],
     "extra": {
       "eas": {

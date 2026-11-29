@@ -46,13 +46,13 @@ describe("starter Brambleford journey continuity", () => {
     expect(getStarterJourneyStep(guild)).toMatchObject({ id: "recruit_third", destination: "recruitment" });
 
     guild.heroes.push(hero("three"));
-    expect(getStarterJourneyStep(guild)).toMatchObject({ id: "travel_brambleford", destination: "world" });
+    expect(getStarterJourneyStep(guild)).toMatchObject({ id: "travel_brambleford", destination: "world", actionLabel: "OPEN BRAMBLEFORD" });
 
     guild.world.currentSettlementId = "brambleford";
-    expect(getStarterJourneyStep(guild)).toMatchObject({ id: "road_ambush", destination: "world" });
+    expect(getStarterJourneyStep(guild)).toMatchObject({ id: "road_ambush", destination: "world", actionLabel: "RETURN TO BRAMBLEFORD" });
 
     guild.world.worldFlags.starter_brambleway_road_ambush_complete = true;
-    expect(getStarterJourneyStep(guild)).toMatchObject({ id: "brambleway_run", destination: "sideQuests" });
+    expect(getStarterJourneyStep(guild)).toMatchObject({ id: "brambleway_run", destination: "sideQuests", actionLabel: "VIEW BRAMBLEWAY QUEST" });
 
     guild.world.worldFlags.starter_brambleford_side_quest_complete = true;
     expect(getStarterJourneyStep(guild)).toMatchObject({ id: "recruit_fourth", destination: "recruitment" });
@@ -72,6 +72,27 @@ describe("starter Brambleford journey continuity", () => {
     guild.world.currentSettlementId = "brambleford";
     guild.world.worldFlags.starter_brambleway_road_ambush_complete = true;
     expect(getQuestStartBlocker(QUESTS.brambleway_caravan!, guild.world, guild.heroes)).toBeNull();
+  });
+
+  it("lets Level-2 heroes fight the mandatory road ambush but keeps other Side Quests locked", () => {
+    const guild = atCompanyTrial();
+    guild.heroes = [hero("one"), hero("two"), hero("three")].map((entry) => ({ ...entry, level: 2 }));
+    guild.world.currentSettlementId = "brambleford";
+    expect(needsStarterRoadEncounter(guild)).toBe(true);
+    expect(getQuestStartBlocker(QUESTS.brambleway_road_ambush!, guild.world, guild.heroes)).toBeNull();
+    expect(getQuestStartBlocker(QUESTS.echoes_of_mosswatch!, guild.world, guild.heroes)).toContain("Level 3");
+    guild.world.worldFlags.starter_brambleway_road_ambush_complete = true;
+    expect(getQuestStartBlocker(QUESTS.brambleway_road_ambush!, guild.world, guild.heroes)).toContain("Level 3");
+  });
+
+  it("allows a pending Brambleway alarm to reopen at the current location without extra travel", () => {
+    const guild = atCompanyTrial();
+    guild.heroes = [hero("one"), hero("two"), hero("three")];
+    guild.world.currentSettlementId = "brambleford";
+    const dayBefore = guild.currentDay;
+    expect(needsStarterRoadEncounter(guild)).toBe(true);
+    expect(starterBramblewayEvent().choices[0]?.questId).toBe("brambleway_road_ambush");
+    expect(guild.currentDay).toBe(dayBefore);
   });
 
   it("keeps the Chieftain locked until the company trial and four-hero roster are ready", () => {

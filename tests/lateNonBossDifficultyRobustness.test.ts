@@ -12,6 +12,7 @@ const missions = [
   { id: "chain", questId: "chain_beneath_fleet", preparedLevel: 17, seed: 83_100 },
 ] as const;
 
+// Shared prepared benchmark: skilled tactics, coherent build, and gear averaging roughly two levels behind.
 const preparedParty = {
   partyClasses: ["warrior", "ranger", "cleric", "mage"] as const,
   // Bulwark / Marksman / Lifebringer / Elementalist: durable frontline,

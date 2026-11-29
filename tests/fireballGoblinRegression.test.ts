@@ -9,6 +9,7 @@ import { testHero } from "./testHero";
 import { combatUnit } from "./combatTestUtils";
 import { getHeroSkillAvailability } from "../src/game/combat/heroActionService";
 import { createHeroCombatInstance } from "../src/game/combat/heroCombatFactory";
+import { learnClassSkill } from "../src/game/progression/skills/skillProgressionService";
 
 describe("Fireball and early goblin combat safety", () => {
   it("does not highlight empty blasts that would throw No valid target", () => {
@@ -23,7 +24,7 @@ describe("Fireball and early goblin combat safety", () => {
   });
 
   it("allows a Fireball that reaches a goblin through the blast radius", () => {
-    const mage = { ...testHero(), id: "mage", classId: "mage" as const };
+    const mage = learnClassSkill({ ...testHero(), id: "mage", classId: "mage", level: 2 }, "mage_fireball");
     const actor = combatUnit("mage", "heroes", { position: { x: 1, y: 2 } });
     const enemy = combatUnit("goblin", "enemies", { position: { x: 6, y: 2 } });
     const board = createCombatBoard();
@@ -41,7 +42,7 @@ describe("Fireball and early goblin combat safety", () => {
   });
 
   it("creates the early Goblin Patrol encounter and handles a Fireball cast without crashing", () => {
-    const mage = { ...testHero(), id: "mage", classId: "mage" as const, level: 2 };
+    const mage = learnClassSkill({ ...testHero(), id: "mage", classId: "mage", level: 2 }, "mage_fireball");
     const warrior = { ...testHero(), id: "warrior" };
     const state = createCombatState("goblin_patrol", 0, [mage, warrior], createSeededRandom(19));
     expect(state.enemies.length).toBeGreaterThan(0);

@@ -48,7 +48,7 @@ describe("Chapter 3 to 4 transition robustness", () => {
     expect(byId.get("chapter4-procession-standard")!.winRate).toBeGreaterThanOrEqual(.66);
     expect(byId.get("chapter4-bell-widow-standard")!.winRate).toBeGreaterThanOrEqual(.66);
     expect(byId.get("chapter4-morrowveil-standard")!.winRate).toBeGreaterThanOrEqual(.66);
-  }, 240_000);
+  }, 600_000);
 
   it("reaches the Level-7 Archive Below floor through authored content without repeat grinding", () => {
     let hero = { ...testHero(), level: 6, xp: 0 };

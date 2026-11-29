@@ -11,7 +11,13 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/app/guildmaster-adaptive-foreground-v2.png",
         "backgroundColor": "#101416"
-      }
+      },
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_ADSERVICES_AD_ID",
+        "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+        "android.permission.ACCESS_ADSERVICES_TOPICS"
+      ]
     },
     "ios": {
       "bundleIdentifier": "com.elroybenjamins.risingguildmaster"

@@ -9,10 +9,7 @@ describe("production identity", () => {
     expect(app.ios.bundleIdentifier).toBe("com.elroybenjamins.risingguildmaster");
   });
 
-  it("ships the production Android AdMob application ID", () => {
-    const plugin = app.plugins.find((entry) => entry[0] === "react-native-google-mobile-ads");
-    const options = plugin?.[1] as { androidAppId?: string } | undefined;
-    expect(options?.androidAppId).toBe("ca-app-pub-2222059903000796~6020835595");
-    expect(options?.androidAppId).not.toContain("3940256099942544");
+  it("ships without the advertising SDK", () => {
+    expect(app.plugins.some((entry) => (Array.isArray(entry) ? entry[0] : entry) === "react-native-google-mobile-ads")).toBe(false);
   });
 });

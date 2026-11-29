@@ -71,7 +71,7 @@ describe("Temple services", () => {
     expect(() => reviveHero({ ...createGuild(), gems: 2, heroes: [fallen] }, fallen.id)).toThrow("Not enough gems");
   });
 
-  it("resets the Remove Ads free revive on the next calendar day", () => {
+  it("resets the legacy supporter free revive on the next calendar day", () => {
     const first = { ...testHero(), id: "daily-revive-1", currentHP: 0, isAvailable: false };
     const second = { ...testHero(), id: "daily-revive-2", currentHP: 0, isAvailable: false };
     const dayOne = new Date("2026-09-28T10:00:00Z");
@@ -86,23 +86,6 @@ describe("Temple services", () => {
     expect(() => reviveHero(revived, second.id, dayOne)).toThrow("Not enough gems");
     expect(canUseFreeDailyRevive(revived, dayTwo)).toBe(true);
     expect(reviveHero(revived, second.id, dayTwo).gems).toBe(0);
-  });
-
-  it("lets one verified revive-ad reward fund exactly one standard revival", () => {
-    expect(TEMPLE_CONFIG.rewardedAdGems).toBe(TEMPLE_CONFIG.revivalGemCost);
-    const fallen = { ...testHero(), currentHP: 0, isAvailable: false };
-    const base = { ...createGuild(), gems: 0, heroes: [fallen] };
-    const funded = creditVerifiedGems(base, {
-      transactionId: "revive-ad-test",
-      source: "rewarded_ad",
-      gems: TEMPLE_CONFIG.rewardedAdGems,
-      verified: true,
-      note: "Hero revive rewarded ad",
-    });
-    const revived = reviveHero(funded, fallen.id);
-    expect(revived.gems).toBe(0);
-    expect(revived.heroes[0]).toMatchObject({ isAvailable: true });
-    expect(revived.gemTransactions.map((entry) => entry.amount)).toEqual([TEMPLE_CONFIG.rewardedAdGems, -TEMPLE_CONFIG.revivalGemCost]);
   });
 
   it("preserves a named battle injury on revival instead of adding a duplicate general injury", () => {
@@ -121,7 +104,7 @@ describe("Temple services", () => {
     expect(result.gemTransactions.filter((transaction) => transaction.type === "revival")).toHaveLength(3);
   });
 
-  it("uses the Remove Ads free revive once before charging bulk revival gems", () => {
+  it("uses the legacy supporter free revive once before charging bulk revival gems", () => {
     const date = new Date("2026-09-28T12:00:00Z");
     const fallen = Array.from({ length: 3 }, (_, index) => ({ ...testHero(), id: `free-fallen-${index}`, currentHP: 0, isAvailable: false }));
     const base = createGuild();
@@ -144,7 +127,7 @@ describe("Temple services", () => {
 
 describe("verified gem credits", () => {
   it("credits a verified reward once even if the provider retries it", () => {
-    const receipt = { transactionId: "reward-1", source: "rewarded_ad" as const, gems: 2, verified: true };
+    const receipt = { transactionId: "reward-1", source: "grant" as const, gems: 2, verified: true };
     const once = creditVerifiedGems(createGuild(), receipt);
     const retried = creditVerifiedGems(once, receipt);
     expect(once.gems).toBe(7);

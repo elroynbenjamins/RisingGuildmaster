@@ -41,7 +41,7 @@ describe("fallen hero payroll", () => {
 });
 describe("permanent ad removal", () => {
   const purchase = { productId: REMOVE_ADS_PRODUCT_ID, purchaseState: "purchased", transactionId: "owned" };
-  it("persists before acknowledgment and never consumes Remove Ads", async () => {
+  it("persists before acknowledgment and never consumes the retired supporter purchase", async () => {
     const events: string[] = [], creditGems = vi.fn();
     expect(await fulfillStorePurchase(purchase, {
       creditGems,
@@ -81,7 +81,7 @@ describe("permanent ad removal", () => {
   });
 });
 
-  it("adds 5 daily gems for Remove Ads owners", () => {
+  it("adds 5 daily gems for legacy supporters", () => {
     const today = new Date(2026, 8, 4, 10);
     const base = createGuild();
     const owned = { ...base, entitlements: { ...base.entitlements, adsRemoved: true } };

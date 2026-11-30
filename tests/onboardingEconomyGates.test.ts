@@ -112,9 +112,9 @@ describe("new-game onboarding and progression gates", () => {
 });
 
 describe("gems, economy, and hero rotation", () => {
-  it("awards five verified ad gems and exchanges one gem for 250 gold", () => {
+  it("awards five verified grant gems and exchanges one gem for 250 gold", () => {
     const guild = createGuild();
-    const rewarded = creditVerifiedGems(guild, { source: "rewarded_ad", gems: GAME_CONFIG.rewardedAdGems, verified: true, transactionId: "ad-test" });
+    const rewarded = creditVerifiedGems(guild, { source: "grant", gems: 5, verified: true, transactionId: "grant-test" });
     expect(rewarded.gems).toBe(guild.gems + 5);
     const exchanged = exchangeGemsForGold(rewarded, 1);
     expect(exchanged.gems).toBe(rewarded.gems - 1);

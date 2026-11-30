@@ -23,7 +23,7 @@ Use `npm run android`, `npm run ios`, or scan the Expo QR code. Run the domain t
 - A Guild Training Yard with visible capacity slots, active-program progress, projected XP/readiness/return day, facility upgrades, campaign catch-up caps, and direct Side Quest guidance when the top-four roster falls below post-Chieftain campaign recommendations.
 - A selectable icon-driven 7-day Guild Calendar with projected treasury, urgency states, Advance to Day, and Jump to Next Milestone.
 - Mission Intel tied to Monster Manual discovery, plus claimable Monster Manual, Lore, Skill Codex, and Hero Codex progression rewards.
-- Account-level content entitlements, Gems, rewarded ads, ad removal, daily login support, and permanent purchase protection outside individual guild saves.
+- Account-level content entitlements, Gems, daily login support, and permanent purchase protection outside individual guild saves.
 - Pixel-oriented mobile UI foundation with compact game panels, a War Table-style Guild Command Center, a Guild Notice Board for quests, a tavern-like Recruitment Board, a Field Deployment party-preparation screen with balanced auto-fill/readiness/loadout/intel/supply checks, portrait-led adventurer roster cards and RPG character sheets, a Quartermaster Armory with upgrade/tradeoff and durability/repair guidance, Field Command world/route planning with Local Route Boards, a tactical combat HUD with initiative plates and red double-tap attack borders, staged post-quest Reward Chest / XP / level-up / rarity feedback, numeric main-tab action badges, a persistent Active Orders strip, and a reviewable Guildmaster Handbook for the current tutorial rules.
 
 ## Architecture
@@ -38,4 +38,4 @@ Rising Guildmaster's public privacy policy is available at:
 
 https://elroynbenjamins.github.io/rising-guildmaster/privacy/
 
-The policy covers local save data, Google Mobile Ads (AdMob), advertising privacy choices, retention, deletion, security, and contact information. The Android app also links to this page from **Settings → Privacy & Ads**.
+The policy covers local save data, platform purchases, retention, deletion, security, and contact information. The Android app also links to this page from **Settings → Privacy**.

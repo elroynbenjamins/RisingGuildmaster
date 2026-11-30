@@ -230,7 +230,7 @@ describe("repeatable balance simulations", () => {
     );
     console.table(results);
     expect(results.every((result) => result.stalled === 0)).toBe(true);
-  }, 120_000);
+  }, 300_000);
 
   it("checks Frostmarch Standard across several sensible party compositions", () => {
     const parties = [

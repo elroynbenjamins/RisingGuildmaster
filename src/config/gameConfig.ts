@@ -10,7 +10,6 @@ export const GAME_CONFIG = {
   baseAttributeMin: 1,
   baseAttributeMax: 20,
   baseHeroCapacity: 8,
-  rewardedAdGems: 5,
   goldPerGem: 250,
   maxAdventureStamina: 100,
   adventureStaminaRecoveryPerDay: 35,

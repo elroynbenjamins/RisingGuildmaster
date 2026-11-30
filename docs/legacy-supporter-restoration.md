@@ -1,0 +1,5 @@
+# Legacy supporter restoration
+
+The game is free of third-party advertising in this release. The retired non-consumable `guildmaster_remove_ads` SKU remains recognized solely for existing purchases. Deactivate new sales in Play Console; do not delete the product or revoke existing purchases. Existing owners retain +5 daily gems and one non-stacking free Temple revival each real-world calendar day. Restoring eligible purchases uses the original Google Play account. Gem packs remain consumable. Standard revival costs the existing five gems. The former milestone/video reward is retired; existing gems and purchase history are unchanged.
+
+Release checks: run the release validator, typecheck, and full tests; inspect the native merged manifest for advertising SDK permissions; test existing-owner restoration and standard gem purchases in Play internal testing; set the Play Console Ads declaration to No and review Data safety and the privacy policy after the ad-free build is distributed. Do not mark the currently installed older release as ad-free before rollout.

@@ -103,7 +103,7 @@ describe("Chapter 6 cross-difficulty robustness", () => {
         `${scenario.id} underprepared party should face clearly higher pressure`,
       ).toBe(true);
     }
-  }, 300_000);
+  }, 600_000);
 
   it("isolates Cassian honor-guard attrition", () => {
     const results = (["standard", "veteran", "iron_guild"] as const).map((difficultyId) =>

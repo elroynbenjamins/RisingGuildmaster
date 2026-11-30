@@ -39,9 +39,9 @@ describe("fallen hero payroll", () => {
     expect(advanceGuildTime(revived, 7).guild.finance.totalSalaryPaid).toBe(100);
   });
 });
-describe("permanent ad removal", () => {
+describe("legacy supporter restoration", () => {
   const purchase = { productId: REMOVE_ADS_PRODUCT_ID, purchaseState: "purchased", transactionId: "owned" };
-  it("persists before acknowledgment and never consumes Remove Ads", async () => {
+  it("persists before acknowledgment and never consumes the retired supporter purchase", async () => {
     const events: string[] = [], creditGems = vi.fn();
     expect(await fulfillStorePurchase(purchase, {
       creditGems,
@@ -81,7 +81,17 @@ describe("permanent ad removal", () => {
   });
 });
 
-  it("adds 5 daily gems for Remove Ads owners", () => {
+  it("preserves historical credits and purchase entitlements without granting new rewards on load", () => {
+    const base = createGuild();
+    const saved = { ...base, gems: 37, currentDay: 45, viewedAdMilestoneDays: [15, 30], entitlements: { ...base.entitlements, adsRemoved: true }, gemTransactions: [{ id: "historical-credit", type: "rewarded_ad" as const, amount: 5, day: 30, note: "Historical reward" }] };
+    const restored = deserializeGuild(serializeGuild(saved));
+    expect(restored.gems).toBe(37);
+    expect(restored.gemTransactions).toEqual(saved.gemTransactions);
+    expect(restored.entitlements.adsRemoved).toBe(true);
+    expect(restored.viewedAdMilestoneDays).toEqual([15, 30]);
+  });
+
+  it("adds 5 daily gems for legacy supporters", () => {
     const today = new Date(2026, 8, 4, 10);
     const base = createGuild();
     const owned = { ...base, entitlements: { ...base.entitlements, adsRemoved: true } };

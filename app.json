@@ -2,7 +2,7 @@
   "expo": {
     "name": "Guildmaster",
     "slug": "guildmaster",
-    "version": "0.1.0",
+    "version": "1.3.0",
     "icon": "./assets/app/guildmaster-app-icon-v2.png",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -11,7 +11,14 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/app/guildmaster-adaptive-foreground-v2.png",
         "backgroundColor": "#101416"
-      }
+      },
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_ADSERVICES_AD_ID",
+        "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+        "android.permission.ACCESS_ADSERVICES_TOPICS"
+      ],
+      "versionCode": 20
     },
     "ios": {
       "bundleIdentifier": "com.elroybenjamins.risingguildmaster"
@@ -33,14 +40,7 @@
           }
         }
       ],
-      "expo-iap",
-      [
-        "react-native-google-mobile-ads",
-        {
-          "androidAppId": "ca-app-pub-2222059903000796~6020835595",
-          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
-        }
-      ]
+      "expo-iap"
     ],
     "extra": {
       "eas": {

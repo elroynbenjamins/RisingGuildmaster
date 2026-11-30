@@ -11,14 +11,13 @@ export interface GemTransaction {
 
 export interface VerifiedGemCredit {
   transactionId: string;
-  source: "rewarded_ad" | "purchase" | "grant";
+  source: "purchase" | "grant";
   gems: number;
   verified: boolean;
   note?: string;
 }
 
-/** Adapter boundary for a rewarded-ad SDK or app-store billing SDK. */
+/** Adapter boundary for a app-store billing SDK. */
 export interface GemAcquisitionProvider {
-  showRewardedAd(): Promise<VerifiedGemCredit>;
   purchaseGemPack(productId: string): Promise<VerifiedGemCredit>;
 }

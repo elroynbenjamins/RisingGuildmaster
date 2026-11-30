@@ -4,7 +4,6 @@ export const TEMPLE_CONFIG = {
   goldPerMissingHp: 0.9,
   revivalGemCost: 5,
   revivedHpRatio: .25,
-  rewardedAdGems: 5,
   conditionTreatmentCosts: {
     injured: 120,
     sprained_ankle: 90,

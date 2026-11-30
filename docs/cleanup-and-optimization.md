@@ -22,7 +22,7 @@ Completed September 13, 2026.
 
 ## Preserved intentionally
 
-Source sheets, alternate artwork, portrait references and original opaque UI icons remain where development/review tools use them. Platform-specific native/web payment and advertising adapters remain; simple import scans can incorrectly flag those as unused. Historical preview galleries remain available.
+Source sheets, alternate artwork, portrait references and original opaque UI icons remain where development/review tools use them. Platform-specific native/web payment adapters remain; simple import scans can incorrectly flag those as unused. Historical preview galleries remain available.
 
 ## Evidence and reusable tool
 

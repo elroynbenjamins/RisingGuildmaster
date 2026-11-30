@@ -4,11 +4,11 @@ import type { GemTransaction } from "./gemTypes";
 
 export const CONTENT_UNLOCK_COST = 50;
 export const DAILY_LOGIN_GEMS = 10;
-export const REMOVE_ADS_DAILY_BONUS_GEMS = 5;
+export const LEGACY_SUPPORTER_DAILY_BONUS_GEMS = 5;
 export const BASE_CLASS_IDS: ClassId[] = ["warrior", "ranger", "mage", "cleric", "paladin", "berserker"];
 export const BASE_RACE_IDS: RaceId[] = ["human", "elf", "dwarf", "orc"];
 export type PremiumContentId = "monk" | "bard" | "spellbow" | "bulwark" | "summoner" | "tiefling";
-export interface ContentEntitlements { unlockedClassIds: ClassId[]; unlockedRaceIds: RaceId[]; adsRemoved?: boolean }
+export interface ContentEntitlements { unlockedClassIds: ClassId[]; unlockedRaceIds: RaceId[]; /** Historical entitlement key retained for existing save and purchase restoration compatibility. */ adsRemoved?: boolean }
 export interface DailyLoginState { lastClaimDate: string | null; totalClaims: number }
 export const createContentEntitlements = (): ContentEntitlements => ({ unlockedClassIds: [...BASE_CLASS_IDS], unlockedRaceIds: [...BASE_RACE_IDS] });
 export function mergeContentEntitlements(...sources: Array<Partial<ContentEntitlements> | null | undefined>): ContentEntitlements {
@@ -26,14 +26,14 @@ export const calendarDateKey = (date = new Date()): string => `${date.getFullYea
 export const canClaimDailyLogin = (guild: GuildState, date = new Date()): boolean => { const dateKey = calendarDateKey(date); return guild.dailyLogin.lastClaimDate !== dateKey && !guild.gemTransactions.some((transaction) => transaction.id === `daily-login-${dateKey}`); };
 
 export function getDailyLoginGemReward(guild: GuildState): number {
-  return DAILY_LOGIN_GEMS + (guild.entitlements.adsRemoved ? REMOVE_ADS_DAILY_BONUS_GEMS : 0);
+  return DAILY_LOGIN_GEMS + (guild.entitlements.adsRemoved ? LEGACY_SUPPORTER_DAILY_BONUS_GEMS : 0);
 }
 
 export function claimDailyLogin(guild: GuildState, date = new Date()): GuildState {
   if (!canClaimDailyLogin(guild, date)) throw new Error("Daily login reward already claimed today");
   const dateKey = calendarDateKey(date);
   const reward = getDailyLoginGemReward(guild);
-  const transaction: GemTransaction = { id: `daily-login-${dateKey}`, type: "daily_login", amount: reward, day: guild.currentDay, note: guild.entitlements.adsRemoved ? `Daily login reward + Remove Ads bonus (${dateKey})` : `Daily login reward (${dateKey})` };
+  const transaction: GemTransaction = { id: `daily-login-${dateKey}`, type: "daily_login", amount: reward, day: guild.currentDay, note: guild.entitlements.adsRemoved ? `Daily login reward + legacy supporter bonus (${dateKey})` : `Daily login reward (${dateKey})` };
   return { ...guild, gems: guild.gems + reward, dailyLogin: { lastClaimDate: dateKey, totalClaims: guild.dailyLogin.totalClaims + 1 }, gemTransactions: [...guild.gemTransactions, transaction] };
 }
 

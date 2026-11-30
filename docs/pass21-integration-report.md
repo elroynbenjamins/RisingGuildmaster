@@ -58,5 +58,5 @@ The initial Android export was blocked from executing Hermes inside the sandbox.
 
 - Install a signed Android build on a device and smoke-test migration from a real pre-update save, switching both slots, and restarting the app. This run validated a Hermes export, not a signed APK/AAB or device installation.
 - Review touch targeting, red attack borders, reduced effects/motion, and the new management screens on small displays.
-- The preserved iOS AdMob configuration still uses Google's test app ID; configure it before an iOS production release.
+- Historical iOS advertising configuration has since been retired; no advertising setup is needed for the current release.
 - The optional strict unused-symbol audit still reports existing React imports and unrelated legacy symbols. The repository's configured TypeScript check passes; enabling additional lint rules across the project is separate cleanup.

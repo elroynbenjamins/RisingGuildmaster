@@ -68,7 +68,7 @@ export function useGemStore(onVerifiedPurchase: VerifiedPurchaseHandler, onRemov
     setLoading(true);
     setError(null);
     try {
-      await fetchProducts({ skus: [...GEM_PACK_PRODUCT_IDS, REMOVE_ADS_PRODUCT_ID], type: "in-app" });
+      await fetchProducts({ skus: [...GEM_PACK_PRODUCT_IDS], type: "in-app" });
       await getAvailablePurchases();
     } catch (storeError) {
       setError(storeError instanceof Error ? storeError.message : "Could not load Google Play products.");
@@ -81,7 +81,7 @@ export function useGemStore(onVerifiedPurchase: VerifiedPurchaseHandler, onRemov
   useEffect(() => { for (const purchase of availablePurchases) void processPurchase(purchase); }, [availablePurchases, processPurchase]);
 
   const products = useMemo(() => Object.fromEntries(storeProducts
-    .filter((product) => getGemPack(product.id) || product.id === REMOVE_ADS_PRODUCT_ID)
+    .filter((product) => getGemPack(product.id))
     .map((product) => [product.id, { productId: product.id, displayPrice: product.displayPrice, title: product.title, description: product.description }])), [storeProducts]);
 
   return {
@@ -91,7 +91,7 @@ export function useGemStore(onVerifiedPurchase: VerifiedPurchaseHandler, onRemov
     products,
     error,
     purchase: async (productId) => {
-      if (!getGemPack(productId) && productId !== REMOVE_ADS_PRODUCT_ID) throw new Error("Unknown store product.");
+      if (!getGemPack(productId)) throw new Error("Unknown store product.");
       if (!connected) throw new Error("Google Play Billing is not connected.");
       if (!products[productId]) throw new Error("This product is not active in Google Play for your account or country.");
       setPurchasingProductId(productId);

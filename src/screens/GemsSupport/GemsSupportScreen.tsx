@@ -2,14 +2,11 @@ import { useTheme } from "../../theme/theme";
 import { useActionNotifications } from "../../state/useActionNotifications";
 import React, { useCallback, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { TEMPLE_CONFIG } from "../../config/templeConfig";
 import { GEM_PACKS } from "../../data/monetization/gemPacks";
 import { BackButton, Panel, SectionTitle, SegmentedTabs } from "../../components/ui";
 import { creditVerifiedGems, exchangeGemsForGold } from "../../game/monetization/gemService";
-import { showAdMobRewardedAd } from "../../game/monetization/admobRewardedAdProvider";
 import type { VerifiedGemCredit } from "../../game/monetization/gemTypes";
 import { useGemStore } from "../../game/monetization/useGemStore";
-import { REMOVE_ADS_PRODUCT_ID } from "../../game/monetization/supportProducts";
 import { claimDailyLogin, getDailyLoginGemReward } from "../../game/monetization/contentUnlockService";
 import { saveAccountContentEntitlements } from "../../game/monetization/accountEntitlementService";
 import { saveGuild } from "../../game/save/saveService";
@@ -21,7 +18,6 @@ export function GemsSupportScreen({ onBack }: { onBack(): void }) {
   const styles = createStyles(themeColors);
   const notices = useActionNotifications();
   const [message, setMessage] = useState<string | null>(null);
-  const [adBusy, setAdBusy] = useState(false);
   const [tab,setTab]=useState<"Support"|"Gem Shop">("Support");
   const guildRef = useRef(guild); guildRef.current = guild;
   const applyPurchasedGems = useCallback(async (credit: VerifiedGemCredit) => {
@@ -32,37 +28,29 @@ export function GemsSupportScreen({ onBack }: { onBack(): void }) {
     if (activeSaveSlot !== null) await saveGuild(updated, activeSaveSlot);
     if (updated !== previous) setMessage(`Thank you for supporting development! +${credit.gems} gems received.`);
   }, [updateGuild, activeSaveSlot]);
-  const removeAds = useCallback(async () => {
+  const restoreLegacySupporter = useCallback(async () => {
     await saveAccountContentEntitlements({ ...guildRef.current.entitlements, adsRemoved: true });
     const updated = { ...guildRef.current, entitlements: { ...guildRef.current.entitlements, adsRemoved: true } };
     guildRef.current = updated;
     updateGuild(updated);
     if (activeSaveSlot !== null) await saveGuild(updated, activeSaveSlot);
-    setMessage("Thank you for supporting development! Remove Ads is permanently unlocked across your saves, with +5 daily Gems and one free Temple revive each real-world day.");
+    setMessage("Your permanent supporter benefits have been restored across your saves: +5 daily Gems and one free Temple revival each real-world day.");
   }, [updateGuild, activeSaveSlot]);
-  const gemStore = useGemStore(applyPurchasedGems, removeAds);
-  const watchRewardedAd = async () => {
-    if (adBusy) return;
-    setAdBusy(true);
-    try { await applyPurchasedGems(await showAdMobRewardedAd()); }
-    catch (error) { setMessage(error instanceof Error ? error.message : "Ad unavailable."); }
-    finally { setAdBusy(false); }
-  };
+  const gemStore = useGemStore(applyPurchasedGems, restoreLegacySupporter);
   const exchangeGem = () => {
     try { const next = exchangeGemsForGold(guildRef.current, 1); guildRef.current = next; updateGuild(next); setMessage("1 gem exchanged for 250 gold."); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Exchange unavailable."); }
   };
-  const adProduct = gemStore.products[REMOVE_ADS_PRODUCT_ID];
   return <ScrollView style={{ backgroundColor: themeColors.background }} contentContainerStyle={styles.content}>
     <BackButton onPress={onBack} />
     <Text style={styles.title}>Gems &amp; Support</Text>
-    <Text style={styles.intro}>All purchases and every ad you watch support the continued development of Guildmaster. Thank you for playing!</Text>
+    <Text style={styles.intro}>Optional gem purchases support the continued development of Guildmaster. Thank you for playing!</Text>
     <View style={styles.wallet}><Text style={styles.gold}>{guild.gold.toLocaleString()} gold</Text><Text style={styles.gems}>{guild.gems} gems</Text></View>
     <SegmentedTabs values={["Support","Gem Shop"] as const} value={tab} onChange={setTab}/>
     {message ? <Panel style={styles.message}><Text style={styles.messageText}>{message}</Text><Pressable onPress={() => setMessage(null)}><Text style={styles.dismiss}>Dismiss</Text></Pressable></Panel> : null}
-    {tab==="Support"&&<><Panel style={styles.gemPanel}><Text style={styles.panelTitle}>Daily Thanks · {getDailyLoginGemReward(guild)} Gems</Text><Text style={styles.conditions}>{guild.entitlements.adsRemoved ? "Your daily reward includes the +5 Gem Remove Ads bonus." : "A free gift each real-world day. No advertisement or purchase required."}</Text><SupportAction primary label={notices.daily ? `Claim ${getDailyLoginGemReward(guild)} Daily Gems` : "Claimed Today"} disabled={!notices.daily} onPress={() => { try { const reward = getDailyLoginGemReward(guildRef.current); const next = claimDailyLogin(guildRef.current); guildRef.current = next; updateGuild(next); setMessage(`Thank you for returning! +${reward} gems.`); } catch (error) { setMessage(error instanceof Error ? error.message : "Already claimed."); } }} /></Panel>
-    <Panel style={styles.gemPanel}><Text style={styles.panelTitle}>Remove Ads · Permanent</Text><Text style={styles.conditions}>One-time purchase · Restorable with your Google Play account.\n\n- Removes pop-up ad every 15 days\n- 1 free revive daily\n- 5 extra gems each day\n\nDoes not remove rewarded ads.</Text><SupportAction primary label={guild.entitlements.adsRemoved ? "Owned · Ads Removed" : gemStore.purchasingProductId === REMOVE_ADS_PRODUCT_ID ? "Processing…" : `Remove Ads · ${adProduct?.displayPrice ?? "Unavailable"}`} disabled={guild.entitlements.adsRemoved || !adProduct || Boolean(gemStore.purchasingProductId)} onPress={() => { void gemStore.purchase(REMOVE_ADS_PRODUCT_ID).catch((error: unknown) => setMessage(error instanceof Error ? error.message : "Purchase unavailable.")); }} /><SupportAction label={gemStore.loading ? "Connecting to Google Play…" : "Restore Purchases"} disabled={gemStore.loading || Boolean(gemStore.purchasingProductId)} onPress={() => { void gemStore.retry(); }} /></Panel>
-    <><Panel style={styles.gemPanel}><Text style={styles.panelTitle}>Support Guildmaster</Text><Text style={styles.conditions}>Watching an optional rewarded ad helps support continued development of the game. As thanks, the guild receives ◇ {TEMPLE_CONFIG.rewardedAdGems}. Rewarded ads remain optional even after Remove Ads is owned.</Text><SupportAction primary disabled={adBusy} label={adBusy ? "Preparing advertisement…" : `Watch Ad · Support Development · +◇${TEMPLE_CONFIG.rewardedAdGems}`} onPress={() => { void watchRewardedAd(); }} /></Panel><Panel style={styles.gemPanel}><Text style={styles.panelTitle}>Guild Treasury Exchange</Text><Text style={styles.conditions}>Exchange gems into ordinary guild funds. Current rate: 1 gem = 250 gold.</Text><SupportAction label="Exchange 1 Gem · +250 Gold" disabled={guild.gems < 1} onPress={exchangeGem} /></Panel></></>}{tab==="Gem Shop"&&<><SectionTitle>GEM SHOP</SectionTitle>
+    {tab==="Support"&&<><Panel style={styles.gemPanel}><Text style={styles.panelTitle}>Daily Thanks · {getDailyLoginGemReward(guild)} Gems</Text><Text style={styles.conditions}>{guild.entitlements.adsRemoved ? "Your daily reward includes the +5 Gem legacy supporter bonus." : "A free gift each real-world day. No purchase required."}</Text><SupportAction primary label={notices.daily ? `Claim ${getDailyLoginGemReward(guild)} Daily Gems` : "Claimed Today"} disabled={!notices.daily} onPress={() => { try { const reward = getDailyLoginGemReward(guildRef.current); const next = claimDailyLogin(guildRef.current); guildRef.current = next; updateGuild(next); setMessage(`Thank you for returning! +${reward} gems.`); } catch (error) { setMessage(error instanceof Error ? error.message : "Already claimed."); } }} /></Panel>
+    <Panel style={styles.gemPanel}><Text style={styles.panelTitle}>Restore Purchases</Text><Text style={styles.conditions}>Restore eligible permanent benefits with your original Google Play account.</Text><SupportAction label={gemStore.loading ? "Connecting to Google Play…" : "Restore Purchases"} disabled={gemStore.loading || Boolean(gemStore.purchasingProductId)} onPress={() => { void gemStore.retry(); }} /></Panel>
+    <><Panel style={styles.gemPanel}><Text style={styles.panelTitle}>Guild Treasury Exchange</Text><Text style={styles.conditions}>Exchange gems into ordinary guild funds. Current rate: 1 gem = 250 gold.</Text><SupportAction label="Exchange 1 Gem · +250 Gold" disabled={guild.gems < 1} onPress={exchangeGem} /></Panel></></>}{tab==="Gem Shop"&&<><SectionTitle>GEM SHOP</SectionTitle>
       {gemStore.error ? <Panel style={styles.storeNotice}><Text style={styles.storeNoticeTitle}>Google Play Store</Text><Text style={styles.conditions}>{gemStore.error}</Text><SupportAction label={gemStore.loading ? "Connecting…" : "Retry Store Connection"} disabled={gemStore.loading || Boolean(gemStore.purchasingProductId)} onPress={() => { void gemStore.retry(); }} /></Panel> : null}
       {GEM_PACKS.map((pack) => { const product = gemStore.products[pack.productId]; const buying = gemStore.purchasingProductId === pack.productId; const deliveredGems = pack.gems + pack.bonusGems; return <Panel key={pack.productId} style={[styles.pack, pack.recommended && styles.recommendedPack]}><View style={styles.packCopy}><View style={styles.packHeading}><Text style={styles.panelTitle}>{pack.name}</Text>{pack.recommended ? <Text style={styles.recommended}>BEST VALUE</Text> : null}</View><Text style={styles.gems}>◇ {deliveredGems.toLocaleString()} gems{pack.bonusGems ? ` · ${pack.gems} + ${pack.bonusGems} bonus` : ""}</Text><Text style={styles.packDescription}>{pack.description}</Text></View><View style={styles.buyArea}><Text style={styles.price}>{product?.displayPrice ?? (gemStore.loading ? "Loading…" : "Unavailable")}</Text><SupportAction primary label={buying ? "Processing…" : "Buy"} disabled={!product || Boolean(gemStore.purchasingProductId)} onPress={() => { void gemStore.purchase(pack.productId).catch((error: unknown) => setMessage(error instanceof Error ? error.message : "Purchase could not be started.")); }} /></View></Panel>; })}
       <Text style={styles.legal}>Prices and currency are supplied by Google Play for your account and region. Gem packs are consumable and can be purchased more than once. Payment is charged to your Google Play account after confirmation.</Text></>}

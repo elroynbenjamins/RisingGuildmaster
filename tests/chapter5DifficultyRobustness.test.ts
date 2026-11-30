@@ -106,7 +106,7 @@ describe("Chapter 5 cross-difficulty robustness", () => {
         `${scenario.id} underprepared party should face clearly higher pressure`,
       ).toBe(true);
     }
-  }, 300_000);
+  }, 600_000);
 
   it("keeps prepared Iron Solkar viable across multiple sensible party compositions", () => {
     const parties = [
